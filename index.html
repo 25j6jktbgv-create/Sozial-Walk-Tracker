@@ -99,6 +99,8 @@ input{font-family:inherit}
 
 .field{width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 14px; font-size:16px; color:var(--ink); outline:0; margin-bottom:2px}
 .field:focus{border-color:var(--berry-2); box-shadow:0 0 0 3px rgba(152,69,91,.16)}
+.bk{width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; font-size:12.5px; line-height:1.45; color:var(--ink); outline:0; min-height:148px; max-height:40vh; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; -webkit-overflow-scrolling:touch}
+.bk:focus{border-color:var(--berry-2); box-shadow:0 0 0 3px rgba(152,69,91,.16)}
 
 .btn{width:100%; padding:15px; border-radius:15px; font-size:16px; font-weight:800; color:#fff; background:linear-gradient(135deg,var(--berry-2),var(--berry)); margin-top:12px; box-shadow:var(--sh-sm)}
 .btn:active{transform:scale(.98)}
@@ -228,8 +230,11 @@ input{font-family:inherit}
 <script>
 'use strict';
 /* ================= Version & Verlauf ================= */
-const APP_VERSION = 'v6';
+const APP_VERSION = 'v7';
 const VERSIONS = [
+  { v:'v7', date:'17. Dezember 2026', notes:[
+    'Neu: Daten sichern & wiederherstellen (Einstellungen) – Kundenkarten als Text exportieren und wieder einspielen, schützt vor Datenverlust'
+  ]},
   { v:'v6', date:'17. Dezember 2026', notes:[
     'App-Icon-Update zuverlässiger gemacht: nach Neu-Hinzufügen erscheint sicher das neue Confetti-Dogs-Logo'
   ]},
@@ -267,10 +272,12 @@ const DB = 'sozial-walk';
 function ld(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
 function sv(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 function defState(){ return { v:2, pup:false, customers:[] }; }
+// sanfte, additive Migration: fehlende Felder auffüllen, nie Daten verwerfen
+function normCustomers(arr){ return (arr||[]).map(c=>({ id:c.id||uid(), name:c.name, dog:c.dog||'', stamps:c.stamps||[], done:c.done||c.redeemed||[] })); }
 let S = Object.assign(defState(), ld(DB,{}));
-// sanfte Migration alter Felder
-S.customers = (S.customers||[]).map(c=>({ id:c.id, name:c.name, dog:c.dog||'', stamps:c.stamps||[], done:c.done||c.redeemed||[] }));
+S.customers = normCustomers(S.customers);
 function save(){ sv(DB,S); }
+let pendingRestore = null;
 
 /* ================= Helfer ================= */
 const $ = s => document.querySelector(s);
@@ -431,6 +438,9 @@ function openSettings(){
       '<div class="row tap" onclick="showHistory()"><span class="ri">🕘</span><span class="rt">Versionsverlauf</span><span class="chev">›</span></div>'+
       '<div class="row tap" onclick="checkUpdate()"><span class="ri">🔄</span><span class="rt">Nach Updates suchen</span><span class="chev">›</span></div>'+
     '</div>'+
+    '<div class="lbl">Daten</div><div class="rows">'+
+      '<div class="row tap" onclick="openBackup()"><span class="ri">💾</span><span class="rt">Daten sichern &amp; wiederherstellen</span><span class="chev">›</span></div>'+
+    '</div>'+
     '<div class="lbl">Mehr</div><div class="rows">'+
       '<div class="row tap danger" onclick="askReset()"><span class="ri">⚠️</span><span class="rt">Alles zurücksetzen</span></div>'+
     '</div>'+
@@ -441,6 +451,46 @@ function showChanges(){ pop('<div class="big-emoji">✨</div><h2 class="center">
 function showHistory(){ pop('<h2>Versionsverlauf</h2><p class="p">Alle Änderungen der App im Überblick.</p>'+VERSIONS.map((ver,i)=>'<div class="vitem"><div class="vh"><span class="vv">'+esc(ver.v)+'</span><span class="vd">'+esc(ver.date)+'</span>'+(i===0?'<span class="tagnew">aktuell</span>':'')+'</div><ul>'+ver.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>').join('')+'<button class="btn ghost" onclick="openSettings()">Zurück</button>'); }
 function askReset(){ pop('<div class="big-emoji">⚠️</div><h2 class="center">Alles zurücksetzen?</h2><p class="p center">Alle Kunden und Stempel werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</p><button class="btn danger" onclick="doReset()">Ja, alles löschen</button><button class="btn gray" onclick="openSettings()">Abbrechen</button>'); }
 function doReset(){ try{ localStorage.removeItem(DB); }catch(e){} location.reload(); }
+
+/* ---- Datensicherung: Export / Import ---- */
+function backupData(){ return JSON.stringify({ app:'sozial-walk', exportiert:new Date().toISOString(), v:S.v, customers:S.customers }, null, 2); }
+function openBackup(){
+  const n=(S.customers||[]).length;
+  pop(
+    '<h2>Daten sichern</h2>'+
+    '<p class="p">Deine Daten liegen nur auf diesem Gerät. Kopiere diesen Text und bewahre ihn sicher auf (z. B. in einer Notiz oder E-Mail an dich selbst). Damit kannst du deine '+n+' Kund:innen jederzeit wiederherstellen – etwa nach einem Wechsel des App-Symbols oder auf einem neuen Gerät.</p>'+
+    '<textarea class="bk" id="bkTxt" readonly>'+esc(backupData())+'</textarea>'+
+    '<button class="btn" onclick="copyBackup()">📋 Text kopieren</button>'+
+    '<button class="btn ghost" onclick="downloadBackup()">⬇︎ Als Datei speichern</button>'+
+    '<div class="lbl">Wiederherstellen</div>'+
+    '<div class="rows"><div class="row tap" onclick="openRestore()"><span class="ri">♻️</span><span class="rt">Aus einer Sicherung laden</span><span class="chev">›</span></div></div>'+
+    '<button class="btn gray" onclick="openSettings()">Zurück</button>'
+  );
+}
+function copyBackup(){ const txt=backupData(); const ok=()=>toast('Kopiert ✓'); if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok).catch(()=>copyFallback(ok)); } else copyFallback(ok); }
+function copyFallback(ok){ const el=$('#bkTxt'); if(el){ el.removeAttribute('readonly'); el.focus(); el.setSelectionRange(0, el.value.length); let done=false; try{ done=document.execCommand('copy'); }catch(e){} el.setAttribute('readonly','readonly'); if(done){ ok(); return; } } toast('Bitte Text oben markieren und manuell kopieren'); }
+function downloadBackup(){ try{ const b=new Blob([backupData()],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='sozial-walk-sicherung-'+todayISO()+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); toast('Datei erstellt ✓'); }catch(e){ toast('Hier nicht möglich – bitte „Text kopieren" nutzen'); } }
+function openRestore(){
+  pop(
+    '<h2>Wiederherstellen</h2>'+
+    '<p class="p">Füge hier deinen gesicherten Text ein. Deine aktuellen Daten werden dabei durch die Sicherung ersetzt.</p>'+
+    '<textarea class="bk" id="rsTxt" placeholder="Gesicherten Text hier einfügen …"></textarea>'+
+    '<button class="btn amber" onclick="prepRestore()">Prüfen &amp; wiederherstellen</button>'+
+    '<button class="btn gray" onclick="openBackup()">Zurück</button>'
+  );
+}
+function prepRestore(){
+  const el=$('#rsTxt'); const raw=el?el.value.trim():'';
+  if(!raw){ toast('Bitte zuerst die Sicherung einfügen'); return; }
+  let data; try{ data=JSON.parse(raw); }catch(e){ toast('Das ist kein gültiger Sicherungs-Text'); return; }
+  const arr=Array.isArray(data)?data:(data&&Array.isArray(data.customers)?data.customers:null);
+  if(!arr){ toast('Keine Kundendaten gefunden'); return; }
+  pendingRestore=normCustomers(arr).filter(c=>c.name!=null&&String(c.name).trim()!=='');
+  if(!pendingRestore.length){ pendingRestore=null; toast('Die Sicherung enthält keine Kund:innen'); return; }
+  askRestore(pendingRestore.length);
+}
+function askRestore(n){ const cur=(S.customers||[]).length; pop('<div class="big-emoji">♻️</div><h2 class="center">Daten ersetzen?</h2><p class="p center">Aus der Sicherung werden <b>'+n+'</b> Kund:innen geladen. Deine aktuellen <b>'+cur+'</b> Kund:innen werden dabei <b>ersetzt</b>.</p><button class="btn amber" onclick="doRestore()">Ja, ersetzen</button><button class="btn gray" onclick="openRestore()">Abbrechen</button>'); }
+function doRestore(){ if(!pendingRestore){ toast('Nichts zum Wiederherstellen'); return; } try{ sv(DB+'-prev', S); }catch(e){} S.customers=pendingRestore; pendingRestore=null; S.pup=false; save(); closePop(); renderList(); toast('Wiederhergestellt ✓'); setTimeout(()=>confetti(900),180); }
 
 /* ================= Dashboard ================= */
 function allStampDates(){ const out=[]; S.customers.forEach(c=>{ (c.stamps||[]).forEach(d=>out.push(d)); (c.done||[]).forEach(r=>(r.stamps||[]).forEach(d=>out.push(d))); }); return out; }

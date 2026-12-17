@@ -99,10 +99,11 @@ Dann im Browser `http://127.0.0.1:8080/` öffnen. (Reines Öffnen der `index.htm
 - Einzige Stelle, die bewusst löscht: **`doReset()`** (Einstellungen → „Alle Daten löschen",
   ausdrückliche Nutzeraktion mit Nachfrage).
 - **Reale Gefahr ist nicht das Update, sondern iOS:** Löscht die Nutzerin die installierte
-  Home-Screen-App, kann iOS den `localStorage` dieser App mitlöschen. Es gibt (noch) keinen
-  Export → vor einem Neu-Hinzufügen zum Icon-Wechsel darauf hinweisen. **Empfehlung:** eine
-  „Sichern/Wiederherstellen"-Funktion (JSON exportieren/importieren) wäre der sinnvollste
-  nächste Sicherheits-Schritt (siehe „Offene Punkte").
+  Home-Screen-App, kann iOS den `localStorage` dieser App mitlöschen → vor einem
+  Neu-Hinzufügen (z. B. zum Icon-Wechsel) immer erst sichern lassen. **Dafür gibt es seit v7
+  „Daten sichern & wiederherstellen"** (Einstellungen → Daten): Kundendaten als JSON-Text
+  exportieren/importieren (plus Datei-Download). Beim Wiederherstellen wird der vorherige Stand
+  zusätzlich unter dem Schlüssel `sozial-walk-prev` als Sicherheitskopie abgelegt.
 
 ---
 
@@ -184,9 +185,11 @@ Dann im Browser `http://127.0.0.1:8080/` öffnen. (Reines Öffnen der `index.htm
 
 ## Offene Punkte / sinnvolle nächste Schritte
 
-- **Backup/Export fehlt** — der größte Schwachpunkt. Eine „Daten sichern/wiederherstellen"-Funktion
-  (JSON als Text kopieren/einfügen) würde Datenverlust beim iOS-Neu-Hinzufügen oder Gerätewechsel
-  verhindern. Klar empfohlen.
+- **Backup/Export: erledigt (v7)** — „Daten sichern & wiederherstellen" in den Einstellungen
+  (JSON als Text kopieren/einfügen, Datei-Download, Sicherheitskopie `sozial-walk-prev`).
+  Funktionen in `index.html`: `openBackup`/`backupData`/`copyBackup`/`downloadBackup` und
+  `openRestore`/`prepRestore`/`askRestore`/`doRestore`. Optional ausbaubar: Erinnerung ans
+  Sichern oder Export über den iOS-Teilen-Dialog.
 - Untertitel „Stempelkarten · Confetti Dogs" bricht auf sehr schmalen iPhones auf zwei Zeilen
   (kosmetisch; ggf. Schrift minimal verkleinern).
 - Produktname „Sozial Walk" wurde beim Rebrand bewusst beibehalten — falls das Angebot umbenannt

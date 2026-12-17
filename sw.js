@@ -1,5 +1,5 @@
 /* Sozial Walk – Stempelkarten · Service Worker */
-const CACHE = 'sozial-walk-v6';
+const CACHE = 'sozial-walk-v7';
 const ASSETS = [
   './',
   './index.html',
