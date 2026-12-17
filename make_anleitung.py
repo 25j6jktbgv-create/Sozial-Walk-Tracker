@@ -84,14 +84,18 @@ paw(150, 700, 1.5, WHITE, .10)
 paw(500, 730, 1.2, WHITE, .10)
 c.restoreState()
 
-# App-Icon rechts oben: echtes rundes Logo auf weißem Ring
+# App-Icon rechts oben: Logo sauber kreisförmig auf weißem Kreis (Ecken werden beschnitten)
 ix, iy, isz = W - M - 70, 718, 70
-c.setFillColor(WHITE); c.circle(ix + isz/2, iy + isz/2, isz/2 + 3, stroke=0, fill=1)
+cx, cy, rad = ix + isz/2, iy + isz/2, isz/2 + 3
+c.setFillColor(WHITE); c.circle(cx, cy, rad, stroke=0, fill=1)
 try:
     from reportlab.lib.utils import ImageReader
-    c.drawImage(ImageReader("logo.png"), ix, iy, isz, isz, mask='auto')
+    c.saveState()
+    clip = c.beginPath(); clip.circle(cx, cy, rad); c.clipPath(clip, stroke=0, fill=0)
+    c.drawImage(ImageReader("logo.png"), cx - rad, cy - rad, 2 * rad, 2 * rad, mask='auto')
+    c.restoreState()
 except Exception:
-    paw(ix + isz/2, iy + isz/2 - 4, 1.95, TEAL)
+    paw(cx, cy - 4, 1.95, TEAL)
 
 # Kopfband-Texte
 c.setFillColor(WHITE); c.setFillAlpha(.9)
