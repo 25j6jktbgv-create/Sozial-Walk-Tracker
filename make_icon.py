@@ -1,49 +1,29 @@
 #!/usr/bin/env python3
-"""Erzeugt die App-Icons aus dem runden Website-Logo (logo-src.png).
+"""Erzeugt die App-Icons aus dem Confetti-Dogs-Logo (logo-src.png).
 
-Im Logo ist der Hund eine AUSGESTANZTE (transparente) Silhouette in einer beerenroten
-Scheibe – nicht weiß gefärbt. Auf beerenrotem Grund verschwindet er also. Lösung:
-Hund freistellen und groß & weiß auf eine durchgehend beerenrote Kachel malen
-(keine weißen Ecken) -> Silhouette klar sichtbar, auch als kleines App-Icon.
+Das Logo ist eine gefüllte weinrote Hunde-Silhouette mit Konfetti (#6d2239) auf
+hellem Grund. Da es einfarbig ist, kommt es auf eine WEISSE Kachel (auf Beere wäre
+es unsichtbar). Das Logo wird auf seinen Inhalt zugeschnitten und mittig platziert.
 
-- apple-touch-icon.png (180) : beerenrote Kachel, große weiße Hunde-Silhouette
-- icon-512.png (512)         : dasselbe in 512 (maskable)
-- logo.png (256)             : rundes Logo (für den App-Header auf weißem Kreis)
+- apple-touch-icon.png (180) : weiße Kachel, Logo zentriert (iOS rundet selbst)
+- icon-512.png (512)         : dasselbe in 512 (maskable, Logo im Sicherheitsbereich)
+- logo.png (256)             : fürs App-Header-Rund (weißer Kreis)
 """
-from PIL import Image, ImageDraw, ImageChops
+from PIL import Image
 
-BERRY = (124, 52, 71)            # #7C3447
 src = Image.open("logo-src.png").convert("RGBA")
-W, H = src.size
 
-# 1) Logo auf Weiß -> Hund wird weiß, Scheibe bleibt beere
-comp = Image.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, 255)), src).convert("RGB")
-L = comp.convert("L")
-
-# 2) Kreis-Maske der Scheibe (schließt die weißen Ecken aus)
-berry_mask = L.point(lambda v: 255 if 55 <= v <= 105 else 0)
-bb = berry_mask.getbbox()
-cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
-R = min(bb[2] - bb[0], bb[3] - bb[1]) / 2
-circle = Image.new("L", (W, H), 0)
-ImageDraw.Draw(circle).ellipse([cx - R + 6, cy - R + 6, cx + R - 6, cy + R - 6], fill=255)
-
-# 3) Weiche Hund-Maske (Anti-Aliasing erhalten), nur innerhalb der Scheibe
-white_ramp = L.point(lambda v: 0 if v < 150 else min(255, int((v - 150) * 4)))
-dog_mask = ImageChops.multiply(white_ramp, circle)
-
-# 4) Durchgehend beere, Hund weiß einmalen -> keine weißen Ecken
-full = Image.new("RGB", (W, H), BERRY)
-full.paste(Image.new("RGB", (W, H), (255, 255, 255)), (0, 0), dog_mask)
-
-db = dog_mask.getbbox()
-pad = int(max(db[2] - db[0], db[3] - db[1]) * 0.12)
-crop = full.crop((max(0, db[0] - pad), max(0, db[1] - pad),
-                  min(W, db[2] + pad), min(H, db[3] + pad)))
+# auf Weiß flachlegen und auf den Logo-Inhalt zuschneiden
+flat = Image.alpha_composite(Image.new("RGBA", src.size, (255, 255, 255, 255)), src).convert("RGB")
+mask = flat.convert("L").point(lambda v: 255 if v < 245 else 0)   # alles, was nicht ~weiß ist
+bbox = mask.getbbox()
+pad = int(max(bbox[2] - bbox[0], bbox[3] - bbox[1]) * 0.06)
+crop = flat.crop((max(0, bbox[0] - pad), max(0, bbox[1] - pad),
+                  min(src.size[0], bbox[2] + pad), min(src.size[1], bbox[3] + pad)))
 
 
 def tile(size, frac):
-    canvas = Image.new("RGB", (size, size), BERRY)
+    canvas = Image.new("RGB", (size, size), (255, 255, 255))
     target = int(size * frac)
     cw, ch = crop.size
     sc = target / max(cw, ch)
@@ -52,7 +32,7 @@ def tile(size, frac):
     return canvas
 
 
-tile(180, 0.78).save("apple-touch-icon.png")
-tile(512, 0.74).save("icon-512.png")
-src.resize((256, 256), Image.LANCZOS).save("logo.png")   # Header (auf weißem Kreis)
-print("OK -> dog bbox", db, "| apple-touch-icon.png, icon-512.png, logo.png")
+tile(180, 0.84).save("apple-touch-icon.png")
+tile(512, 0.80).save("icon-512.png")
+tile(256, 0.90).save("logo.png")
+print("OK -> apple-touch-icon.png, icon-512.png, logo.png | crop", crop.size)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Erzeugt die Sozial-Walk-Installationsanleitung als einseitiges A4-PDF
-im Design der Website (Teal/Orange, Hundetraining Susi Zednik)."""
+im Beeren-Look (Confetti Dogs)."""
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
@@ -28,7 +28,7 @@ M = 48
 
 c = canvas.Canvas(OUT, pagesize=A4)
 c.setTitle("Sozial Walk – Installationsanleitung")
-c.setAuthor("Hundetraining Susi Zednik")
+c.setAuthor("Confetti Dogs")
 c.setSubject("So installierst du die Stempelkarten-App auf deinem iPhone")
 
 
@@ -205,9 +205,9 @@ for (x0, head, items) in [
 c.setStrokeColor(HexColor("#E5E0DC")); c.setLineWidth(1)
 c.line(M, 108, W - M, 108)
 c.setFillColor(GRAY); c.setFont("Helvetica", 9)
-c.drawCentredString(W / 2, 88, "Sozial Walk · Stempelkarten · Version v4 · Stand: Juni 2026")
+c.drawCentredString(W / 2, 88, "Sozial Walk · Stempelkarten · Version v5 · Stand: Dezember 2026")
 c.setFillColor(TEAL); c.setFont("Helvetica-Bold", 9)
-c.drawCentredString(W / 2, 73, "Hundetraining Susi Zednik")
+c.drawCentredString(W / 2, 73, "Confetti Dogs")
 
 c.save()
 print("OK ->", OUT)
