@@ -205,7 +205,7 @@ for (x0, head, items) in [
 c.setStrokeColor(HexColor("#E5E0DC")); c.setLineWidth(1)
 c.line(M, 108, W - M, 108)
 c.setFillColor(GRAY); c.setFont("Helvetica", 9)
-c.drawCentredString(W / 2, 88, "Sozial Walk · Stempelkarten · Version v5 · Stand: Dezember 2026")
+c.drawCentredString(W / 2, 88, "Sozial Walk · Stempelkarten · Version v6 · Stand: Dezember 2026")
 c.setFillColor(TEAL); c.setFont("Helvetica-Bold", 9)
 c.drawCentredString(W / 2, 73, "Confetti Dogs")
 

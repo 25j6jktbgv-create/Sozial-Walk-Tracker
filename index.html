@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Sozial Walk">
 <title>Sozial Walk · Stempelkarten</title>
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./apple-touch-icon.png">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./apple-touch-icon.png?v=6">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=6">
 <style>
 /* ===================== Design-Tokens (an Logo angelehnt) ===================== */
 :root{
@@ -228,8 +228,11 @@ input{font-family:inherit}
 <script>
 'use strict';
 /* ================= Version & Verlauf ================= */
-const APP_VERSION = 'v5';
+const APP_VERSION = 'v6';
 const VERSIONS = [
+  { v:'v6', date:'17. Dezember 2026', notes:[
+    'App-Icon-Update zuverlässiger gemacht: nach Neu-Hinzufügen erscheint sicher das neue Confetti-Dogs-Logo'
+  ]},
   { v:'v5', date:'17. Dezember 2026', notes:[
     'Neues Logo & Name: Confetti Dogs (vormals Hundetraining Susi Zednik)',
     'App-Icon und Installationsanleitung auf das neue Confetti-Dogs-Logo umgestellt'
