@@ -173,7 +173,7 @@ for i, (title, desc, icon) in enumerate(steps):
 
 # ---------- Untere Spalten ----------
 COL_W = (CARD_W - 12) / 2
-COL_H, COL_Y = 122, 146
+COL_H, COL_Y = 158, 126
 
 def bullets(x0, y0, w, items, start_y):
     c.setFont("Helvetica", 9.5)
@@ -194,6 +194,7 @@ for (x0, head, items) in [
         "Läuft komplett offline – ideal unterwegs.",
         "Alle Kundendaten bleiben auf deinem Gerät, kein Konto nötig.",
         "Updates meldet die App von selbst – einfach „Aktualisieren“ tippen.",
+        "Wichtig: Vor Gerätewechsel oder Neu-Installation der App unter „Einstellungen → Daten sichern“ deine Daten kopieren.",
     ]),
 ]:
     c.setFillColor(LIGHT); c.roundRect(x0, COL_Y, COL_W, COL_H, 12, stroke=0, fill=1)
